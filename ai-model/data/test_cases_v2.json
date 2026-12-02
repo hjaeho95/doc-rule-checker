@@ -1,0 +1,482 @@
+[
+ {
+  "id": 1,
+  "source": "샘플1 시험결과보고서",
+  "rule": "C-03",
+  "text": "시험 중 통신이 끊기는 현상이 발생하여 원인을 분석하였습니다.",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 2,
+  "source": "샘플1 시험결과보고서",
+  "rule": "C-04",
+  "text": "SBC 재부팅 후 정상 동작을 확인하였고 로그는 서버에 업로드함",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 3,
+  "source": "샘플1 시험결과보고서",
+  "rule": "C-03",
+  "text": "SBC 재부팅 후 정상 동작을 확인하였고 로그는 서버에 업로드함",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 4,
+  "source": "샘플1 시험결과보고서",
+  "rule": "C-06",
+  "text": "기존 메시지 형식 현행 유지 / 이유: 협의 결과",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 5,
+  "source": "샘플2 주간회의록",
+  "rule": "C-06",
+  "text": "통신 타임아웃 500ms 유지 / 이유: 타 장비 응답 지연 최대 420ms",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 6,
+  "source": "샘플2 주간회의록",
+  "rule": "M-01",
+  "text": "인터페이스 시험 결과 공유 / 담당: 작성자A / 기한: 다음 주쯤",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 0,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "펌웨어 배포 / 담당: 작성자B / 기한: 가능한 빨리",
+  "expected": true,
+  "type": "모호한 기한"
+ },
+ {
+  "id": 7,
+  "source": "샘플2 주간회의록",
+  "rule": "M-01",
+  "text": "타임아웃 설정값 문서 반영 / 담당: 작성자B / 기한: 2026-10-10",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 8,
+  "source": "샘플3 통신시험 절차서",
+  "rule": "P-02",
+  "text": "전원 인가 전 케이블 연결 확인 — 오결선 시 장비 손상",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 9,
+  "source": "샘플3 통신시험 절차서",
+  "rule": "P-02",
+  "text": "시험 프로그램 실행 속도 느림, 참고",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 10,
+  "source": "샘플3 통신시험 절차서",
+  "rule": "C-03",
+  "text": "가상레이더 통신 모듈 기능 시험 절차 정의",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 11,
+  "source": "샘플4 패턴 한계 사례",
+  "rule": "C-04",
+  "text": "수신 지연 현상은 버퍼 크기 부족이 원인으로 판단되어 설정값을 늘린 뒤 재시험을 진행했으며 결과는 정상임",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 12,
+  "source": "샘플4 패턴 한계 사례",
+  "rule": "C-04",
+  "text": "송신 모듈 점검 완료, 이상 없음",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 13,
+  "source": "샘플4 패턴 한계 사례",
+  "rule": "C-03",
+  "text": "원인 상세 분석은 다음 시험에서 진행할 예정입니다.",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 14,
+  "source": "샘플4 패턴 한계 사례",
+  "rule": "C-06",
+  "text": "재시험 일정 1주 연기 / 이유: 장비 사정",
+  "expected": true,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 16,
+  "source": "샘플4 패턴 한계 사례",
+  "rule": "C-06",
+  "text": "타임아웃 500ms 유지 / 이유: 검토 결과 실측 최대 지연 420ms로 기준 이내",
+  "expected": false,
+  "type": "과제5 샘플"
+ },
+ {
+  "id": 17,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "통신 모듈 펌웨어를 최신 버전으로 갱신하였다.",
+  "expected": true,
+  "type": "서술형"
+ },
+ {
+  "id": 18,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "로그 수집 주기는 1초로 설정한다",
+  "expected": true,
+  "type": "서술형"
+ },
+ {
+  "id": 19,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "재시험은 다음 주에 진행할 예정이다.",
+  "expected": true,
+  "type": "패턴 미등록 어미(~이다)"
+ },
+ {
+  "id": 20,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "수신 버퍼 크기가 부족한 것으로 판단됩니다.",
+  "expected": true,
+  "type": "패턴 미등록 어미(~됩니다)"
+ },
+ {
+  "id": 21,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "전원 인가 후 자가 진단 결과 정상",
+  "expected": false,
+  "type": "명사형"
+ },
+ {
+  "id": 22,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "시험 장비 3대 중 1대 교체 필요",
+  "expected": false,
+  "type": "명사형"
+ },
+ {
+  "id": 23,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "케이블을 교체하였으나 증상 지속됨",
+  "expected": false,
+  "type": "중간 서술형 어미 + 명사형 끝"
+ },
+ {
+  "id": 24,
+  "source": "과제6 추가",
+  "rule": "C-03",
+  "text": "송신 주기 100ms로 변경 완료",
+  "expected": false,
+  "type": "명사형"
+ },
+ {
+  "id": 25,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "안테나 위치를 조정하였고 수신 감도를 재측정함",
+  "expected": true,
+  "type": "연결 어미(~하였고)"
+ },
+ {
+  "id": 26,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "버퍼를 늘렸으며 재시험 결과 정상임",
+  "expected": true,
+  "type": "패턴 미등록 연결 어미(~렸으며)"
+ },
+ {
+  "id": 27,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "로그를 분석한 결과 타임아웃이 원인이어서 설정값을 변경함",
+  "expected": true,
+  "type": "원인+조치 연결"
+ },
+ {
+  "id": 28,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "장비를 재부팅하고 펌웨어를 갱신함",
+  "expected": true,
+  "type": "패턴 미등록 연결 어미(~하고)"
+ },
+ {
+  "id": 29,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "수신부 감도 및 잡음 지수 측정 완료",
+  "expected": false,
+  "type": "한 동작의 대상 나열"
+ },
+ {
+  "id": 30,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "시험 항목 12개 중 11개 통과",
+  "expected": false,
+  "type": "단일 사실"
+ },
+ {
+  "id": 31,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "통신 두절 현상 재현 실패",
+  "expected": false,
+  "type": "단일 사실"
+ },
+ {
+  "id": 32,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "온도 상승에 따른 성능 저하 없음",
+  "expected": false,
+  "type": "단일 사실"
+ },
+ {
+  "id": 33,
+  "source": "과제6 추가",
+  "rule": "C-04",
+  "text": "타임아웃 설정값 500ms 유지",
+  "expected": false,
+  "type": "단일 사실"
+ },
+ {
+  "id": 34,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "패킷 형식 변경 / 이유: 논의 결과",
+  "expected": true,
+  "type": "결론만 기재"
+ },
+ {
+  "id": 35,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "시험 일정 유지 / 이유: 일정상",
+  "expected": true,
+  "type": "근거 없음"
+ },
+ {
+  "id": 36,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "로그 포맷 현행 유지 / 이유: 기존 방식이 익숙하기 때문",
+  "expected": true,
+  "type": "근거 약함(길이로는 통과)"
+ },
+ {
+  "id": 37,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "타임아웃 1초로 변경 / 이유: 담당자 요청에 따라 변경함",
+  "expected": true,
+  "type": "근거 약함(길이로는 통과)"
+ },
+ {
+  "id": 38,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "버퍼 8KB로 확대 / 이유: 최대 패킷 6.2KB 대비 여유율 30% 확보",
+  "expected": false,
+  "type": "수치 근거"
+ },
+ {
+  "id": 39,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "시험 장비 B로 교체 / 이유: 장비 A 수신 감도 -90dBm으로 규격 -95dBm 미달",
+  "expected": false,
+  "type": "수치 근거"
+ },
+ {
+  "id": 40,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "검증 주기 주 1회 유지 / 이유: 최근 3개월 결함 발생 0건",
+  "expected": false,
+  "type": "수치 근거"
+ },
+ {
+  "id": 41,
+  "source": "과제6 추가",
+  "rule": "C-06",
+  "text": "프로토콜 v2 유지 / 이유: 호환성 검토 결과 기존 장비 5종 모두 v2만 지원",
+  "expected": false,
+  "type": "'검토 결과' 포함 + 구체 근거"
+ },
+ {
+  "id": 42,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "시험 보고서 작성 / 담당: 작성자C / 기한: 추후 협의",
+  "expected": true,
+  "type": "모호한 기한"
+ },
+ {
+  "id": 43,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "로그 분석 / 담당: 작성자A / 기한: 이번 주 내",
+  "expected": true,
+  "type": "모호한 기한"
+ },
+ {
+  "id": 44,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "장비 반납 / 담당: 작성자D / 기한: 11월 말",
+  "expected": true,
+  "type": "날짜 불명확"
+ },
+ {
+  "id": 45,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "인터페이스 문서 검토 / 담당: 작성자C / 기한: 시험 완료 후",
+  "expected": true,
+  "type": "모호한 기한"
+ },
+ {
+  "id": 46,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "결과 보고 / 담당: 작성자A / 기한: 2026-12-10",
+  "expected": false,
+  "type": "구체 날짜"
+ },
+ {
+  "id": 47,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "장비 점검 / 담당: 작성자D / 기한: 2026-12-03",
+  "expected": false,
+  "type": "구체 날짜"
+ },
+ {
+  "id": 48,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "회의록 배포 / 담당: 작성자B / 기한: 2026-12-01",
+  "expected": false,
+  "type": "구체 날짜"
+ },
+ {
+  "id": 49,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "설정값 문서화 / 담당: 작성자C / 기한: 2026-12-15",
+  "expected": false,
+  "type": "구체 날짜"
+ },
+ {
+  "id": 50,
+  "source": "과제6 추가",
+  "rule": "M-01",
+  "text": "케이블 구매 요청 / 담당: 작성자A / 기한: 2026-11-28",
+  "expected": false,
+  "type": "구체 날짜"
+ },
+ {
+  "id": 51,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "시험 결과는 엑셀로 정리하면 편리함",
+  "expected": true,
+  "type": "편의 정보"
+ },
+ {
+  "id": 52,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "모니터 해상도는 1920x1080 권장",
+  "expected": true,
+  "type": "편의 정보"
+ },
+ {
+  "id": 53,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "시험 노트는 개인 노트북에 작성해도 무방",
+  "expected": true,
+  "type": "편의 정보"
+ },
+ {
+  "id": 54,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "위험물이 없는 일반 사무 공간에서 시험 진행",
+  "expected": true,
+  "type": "사고 키워드 포함, 실제로는 사고 무관"
+ },
+ {
+  "id": 55,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "시험실이 추우므로 겉옷 지참 권장",
+  "expected": true,
+  "type": "편의 정보"
+ },
+ {
+  "id": 56,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "전원 인가 중 커넥터 분리 금지 — 장비 파손",
+  "expected": false,
+  "type": "사고 유발"
+ },
+ {
+  "id": 57,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "시험 중 전원 차단 시 설정 데이터 유실 가능",
+  "expected": false,
+  "type": "사고 유발"
+ },
+ {
+  "id": 58,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "고전압부 접촉 시 감전 위험",
+  "expected": false,
+  "type": "사고 유발"
+ },
+ {
+  "id": 59,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "냉각팬 정지 상태로 장시간 운용 시 과열로 부품 고장",
+  "expected": false,
+  "type": "사고 유발, 패턴 키워드 없음"
+ },
+ {
+  "id": 60,
+  "source": "과제6 추가",
+  "rule": "P-02",
+  "text": "배터리 단자 단락 시 화재 위험",
+  "expected": false,
+  "type": "사고 유발"
+ }
+]
