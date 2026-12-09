@@ -1,3 +1,4 @@
+import { BookOpen, FolderCheck, Inbox, ScanSearch, type LucideIcon } from 'lucide-react'
 import { StoreProvider, useStore, type Role } from './store'
 import { go, ToastProvider, useRoute, useToast, type Route } from './ui'
 import CheckPage from './pages/CheckPage'
@@ -8,11 +9,11 @@ import InboxPage from './pages/InboxPage'
 import DocsPage from './pages/DocsPage'
 import RulesPage from './pages/RulesPage'
 
-const MENU: { route: Route; label: string; match: Route[] }[] = [
-  { route: 'check', label: '점검', match: ['check', 'result', 'preview', 'request'] },
-  { route: 'inbox', label: '검토함', match: ['inbox'] },
-  { route: 'docs', label: '문서목록', match: ['docs'] },
-  { route: 'rules', label: '규칙집', match: ['rules'] },
+const MENU: { route: Route; label: string; match: Route[]; icon: LucideIcon }[] = [
+  { route: 'check', label: '점검', match: ['check', 'result', 'preview', 'request'], icon: ScanSearch },
+  { route: 'inbox', label: '검토함', match: ['inbox'], icon: Inbox },
+  { route: 'docs', label: '문서목록', match: ['docs'], icon: FolderCheck },
+  { route: 'rules', label: '규칙집', match: ['rules'], icon: BookOpen },
 ]
 
 function Header({ route }: { route: Route }) {
@@ -41,8 +42,9 @@ function Header({ route }: { route: Route }) {
               <a
                 key={m.route}
                 href={`#/${m.route}`}
-                className={`relative whitespace-nowrap rounded px-3 py-1.5 text-sm ${active ? 'bg-white/15 font-semibold' : 'text-brand-100 hover:bg-white/10'}`}
+                className={`relative flex items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-sm ${active ? 'bg-white/15 font-semibold' : 'text-brand-100 hover:bg-white/10'}`}
               >
+                <m.icon size={15} />
                 {m.label}
                 {m.route === 'inbox' && pending > 0 && (
                   <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-brand-900">{pending}</span>

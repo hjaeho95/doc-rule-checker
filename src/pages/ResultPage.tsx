@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { applyFixes, check, splitLines, type Violation } from '../checker'
 import { DOC_TYPE_LABEL, RULE_BY_ID } from '../rules'
 import { useStore } from '../store'
-import { Button, Card, CardHeader, Empty, go, JudgeBadge, SeverityBadge, StatusBadge, useToast } from '../ui'
+import { AlertCircle, Check, CheckCircle2, FileText, Lightbulb, ListChecks, ShieldAlert, Wand2 } from 'lucide-react'
+import { Button, Card, CardHeader, Empty, go, JudgeBadge, SeverityBadge, StatTile, Stepper, useToast } from '../ui'
 
 export function NoDraft() {
   return (
@@ -71,108 +72,138 @@ export default function ResultPage() {
     toast(`재점검 완료: 필수 ${after.must}건 / 권고 ${after.rec}건`)
   }
 
+  const mustFixable = result.violations.filter((v) => v.severity === '필수' && v.fix)
+  const recPending = result.violations.filter((v) => v.severity === '권고' && !draft.decisions[v.key])
+
+  const applyAllMust = () => {
+    // 같은 수정(예: C-01·C-02의 파일명 교체)은 한 번만 적용
+    const fixes = [...new Map(mustFixable.map((v) => [JSON.stringify(v.fix), v.fix!])).values()]
+    const next = applyFixes(draft, fixes)
+    updateDraft({ fileName: next.fileName, body: next.body })
+    const after = check({ ...draft, ...next })
+    toast(`필수 ${mustFixable.length}건 일괄 적용 → 필수 ${after.must}건 / 권고 ${after.rec}건`)
+  }
+
+  const acceptAllRec = () => {
+    recPending.forEach((v) => decide(v.key, 'accepted'))
+    toast(`권고 ${recPending.length}건 모두 수락`)
+  }
+
+  const groups = [
+    { severity: '필수', items: result.violations.filter((v) => v.severity === '필수') },
+    { severity: '권고', items: result.violations.filter((v) => v.severity === '권고') },
+  ].filter((g) => g.items.length > 0)
+
   return (
     <div className="space-y-5">
+      <Stepper current="result" />
+
       {/* 요약 */}
-      <Card className="p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge ok={result.canRequest} large />
-              <span className="text-xs text-slate-500">{DOC_TYPE_LABEL[draft.docType]}</span>
-            </div>
-            <div className="mt-2 break-all font-mono text-sm text-slate-800">{draft.fileName || '(파일명 없음)'}</div>
-            <div className="mt-3 flex flex-wrap gap-4 text-sm">
-              <span>
-                필수 <b className="text-lg text-red-700">{result.must}</b>건
-              </span>
-              <span>
-                권고 <b className="text-lg text-amber-700">{result.rec}</b>건
-              </span>
-              {(accepted > 0 || rejectedCnt > 0) && (
-                <span className="text-slate-500">
-                  (수락 {accepted} · 거부 {rejectedCnt})
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1.5">
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="secondary" onClick={() => go('check')}>
-                ← 입력으로
-              </Button>
-              <Button variant="secondary" onClick={() => go('preview')}>
-                수정본 미리보기
-              </Button>
-              <span title={result.canRequest ? '' : `필수 위반 ${result.must}건 해소 후 요청 가능`}>
-                <Button disabled={!result.canRequest} onClick={() => go('request')}>
-                  검토 요청
-                </Button>
-              </span>
-            </div>
-            {!result.canRequest && (
-              <span className="text-xs text-red-700">필수 위반 {result.must}건 해소 후 검토 요청 가능</span>
-            )}
-          </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile
+          label="판정"
+          value={result.canRequest ? '검토 요청 가능' : '보완 필요'}
+          tone={result.canRequest ? 'green' : 'red'}
+          icon={result.canRequest ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+          sub={DOC_TYPE_LABEL[draft.docType]}
+        />
+        <StatTile label="필수 위반" value={`${result.must}건`} tone={result.must ? 'red' : 'slate'} icon={<ShieldAlert size={18} />} sub="0건이어야 요청 가능" />
+        <StatTile label="권고" value={`${result.rec}건`} tone={result.rec ? 'amber' : 'slate'} icon={<Lightbulb size={18} />} sub="수락·거부 선택" />
+        <StatTile label="처리" value={`${accepted + rejectedCnt} / ${result.rec}`} tone="brand" icon={<ListChecks size={18} />} sub={`수락 ${accepted} · 거부 ${rejectedCnt}`} />
+      </div>
+
+      <Card className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <FileText size={16} className="shrink-0 text-slate-400" />
+        <span className="min-w-0 flex-1 break-all font-mono text-sm text-slate-800">{draft.fileName || '(파일명 없음)'}</span>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => go('check')}>
+            ← 입력
+          </Button>
+          <Button variant="secondary" onClick={() => go('preview')}>
+            수정본
+          </Button>
+          <span title={result.canRequest ? '' : `필수 위반 ${result.must}건 해소 후 요청 가능`}>
+            <Button disabled={!result.canRequest} onClick={() => go('request')}>
+              검토 요청 →
+            </Button>
+          </span>
         </div>
       </Card>
 
       {/* 위반 목록 */}
       <Card>
-        <CardHeader
-          title={`위반 목록 (${result.violations.length})`}
-          right={<span className="text-xs text-slate-500">행 클릭 → 원문 위치·근거 조항 표시</span>}
-        />
         {result.violations.length === 0 ? (
-          <Empty>위반 없음 — 모든 규칙 충족</Empty>
+          <Empty>
+            <CheckCircle2 size={28} className="mx-auto mb-2 text-emerald-600" />
+            위반 없음 — 모든 규칙 충족
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs text-slate-500">
                 <tr>
-                  <th className="px-3 py-2 font-medium">위치</th>
-                  <th className="px-3 py-2 font-medium">규칙</th>
-                  <th className="px-3 py-2 font-medium">위반 내용</th>
-                  <th className="px-3 py-2 font-medium">수정안</th>
-                  <th className="px-3 py-2 font-medium">심각도</th>
-                  <th className="px-3 py-2 font-medium">판정 주체</th>
-                  <th className="px-3 py-2 font-medium">조치</th>
+                  <th className="w-[170px] px-3 py-2 font-medium">규칙</th>
+                  <th className="w-[130px] px-3 py-2 font-medium">위치</th>
+                  <th className="px-3 py-2 font-medium">문제 → 수정안</th>
+                  <th className="w-[110px] px-3 py-2 font-medium">판정</th>
+                  <th className="w-[140px] px-3 py-2 font-medium">조치</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {result.violations.map((v) => {
-                  const d = draft.decisions[v.key]
-                  return (
-                    <tr
-                      key={v.key}
-                      onClick={() => focus(v)}
-                      className={`cursor-pointer align-top ${selected === v.key ? 'bg-brand-50' : 'hover:bg-slate-50'} ${d === 'rejected' ? 'text-slate-400' : ''}`}
-                    >
-                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">{v.location}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-semibold">{v.ruleId}</td>
-                      <td className="px-3 py-2.5">{v.message}</td>
-                      <td className="px-3 py-2.5 text-slate-700">
-                        <span className="break-all">{v.suggestion}</span>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <SeverityBadge severity={v.severity} />
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <JudgeBadge judge={v.judge} />
-                      </td>
-                      <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                        {v.severity === '필수' ? (
-                          v.fix ? (
-                            <Button size="sm" onClick={() => applyNow(v)}>
-                              적용
+              {groups.map((g) => (
+                <tbody key={g.severity} className="divide-y divide-slate-100">
+                  <tr className={g.severity === '필수' ? 'bg-red-50/60' : 'bg-amber-50/60'}>
+                    <td colSpan={5} className="px-3 py-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <SeverityBadge severity={g.severity} />
+                        <span className="text-sm font-semibold text-slate-800">{g.items.length}건</span>
+                        <span className="text-xs text-slate-500">{g.severity === '필수' ? '모두 해결해야 검토 요청 가능' : '수락하면 수정본에 반영'}</span>
+                        <span className="ml-auto">
+                          {g.severity === '필수' && mustFixable.length > 0 && (
+                            <Button size="sm" onClick={applyAllMust}>
+                              <Wand2 size={13} /> 필수 모두 적용 ({mustFixable.length})
                             </Button>
+                          )}
+                          {g.severity === '권고' && recPending.length > 0 && (
+                            <Button size="sm" variant="success" onClick={acceptAllRec}>
+                              <Check size={13} /> 모두 수락 ({recPending.length})
+                            </Button>
+                          )}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                  {g.items.map((v) => {
+                    const d = draft.decisions[v.key]
+                    return (
+                      <tr
+                        key={v.key}
+                        onClick={() => focus(v)}
+                        className={`cursor-pointer align-top ${selected === v.key ? 'bg-brand-50' : 'hover:bg-slate-50'} ${d === 'rejected' ? 'opacity-50' : ''}`}
+                      >
+                        <td className="px-3 py-2.5">
+                          <div className="font-mono text-xs font-bold text-slate-900">{v.ruleId}</div>
+                          <div className="text-xs text-slate-500">{RULE_BY_ID[v.ruleId].title}</div>
+                        </td>
+                        <td className="px-3 py-2.5 text-xs text-slate-600">{v.location}</td>
+                        <td className="px-3 py-2.5">
+                          <div className="text-xs text-slate-500">{v.message}</div>
+                          <div className="mt-0.5 break-all font-medium text-slate-900">→ {v.suggestion}</div>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <JudgeBadge judge={v.judge} />
+                        </td>
+                        <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
+                          {v.severity === '필수' ? (
+                            v.fix ? (
+                              <Button size="sm" onClick={() => applyNow(v)}>
+                                적용
+                              </Button>
+                            ) : (
+                              <Button size="sm" variant="secondary" onClick={() => startEdit(v)}>
+                                직접 수정
+                              </Button>
+                            )
                           ) : (
-                            <Button size="sm" variant="secondary" onClick={() => startEdit(v)}>
-                              직접 수정
-                            </Button>
-                          )
-                        ) : (
-                          <div className="flex flex-col items-start gap-1">
                             <div className="flex gap-1">
                               <Button
                                 size="sm"
@@ -190,16 +221,13 @@ export default function ResultPage() {
                                 {d === 'rejected' ? '거부됨' : '거부'}
                               </Button>
                             </div>
-                            {d === 'accepted' && !v.fix && (
-                              <span className="text-[11px] text-slate-500">본문 직접 수정 필요</span>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              ))}
             </table>
           </div>
         )}

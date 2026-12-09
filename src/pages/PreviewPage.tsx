@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { check, diffLines, splitLines } from '../checker'
 import { revisedOf, useStore } from '../store'
-import { Button, Card, CardHeader, go, useToast } from '../ui'
+import { Clock, Copy, Download, FileText, GitCompare } from 'lucide-react'
+import { Button, Card, CardHeader, go, StatTile, Stepper, useToast } from '../ui'
 import { NoDraft } from './ResultPage'
 
 export default function PreviewPage() {
@@ -32,6 +33,15 @@ export default function PreviewPage() {
     URL.revokeObjectURL(a.href)
   }
 
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(revised.body)
+      toast('수정본 본문을 복사했습니다')
+    } catch {
+      toast('복사하지 못했습니다 — 다운로드를 이용하세요')
+    }
+  }
+
   const recheck = () => {
     updateDraft({ fileName: revised.fileName, body: revised.body, decisions: {} })
     const after = check(revised)
@@ -41,22 +51,25 @@ export default function PreviewPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">수정본 미리보기</h1>
-          <p className="text-sm text-slate-500">
-            처음 점검한 원본 대비 변경 {changed}줄 · 반영 대기 중인 수락 항목 {pending}건 (적용 항목은 이미 본문 반영)
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => go('result')}>
-            ← 결과로
-          </Button>
-          <Button variant="secondary" onClick={download}>
-            텍스트 다운로드
-          </Button>
-          <Button onClick={recheck}>수정본으로 재점검</Button>
-        </div>
+      <Stepper current="preview" />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatTile label="변경된 줄" value={`${changed}줄`} tone="brand" icon={<GitCompare size={18} />} sub="처음 점검한 원본 대비" />
+        <StatTile label="반영 대기 (수락)" value={`${pending}건`} tone={pending ? 'amber' : 'slate'} icon={<Clock size={18} />} sub="재점검 시 본문 반영" />
+        <StatTile label="파일명" value={nameChanged ? '변경됨' : '그대로'} tone={nameChanged ? 'green' : 'slate'} icon={<FileText size={18} />} sub={revised.fileName} />
+      </div>
+
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="secondary" onClick={() => go('result')}>
+          ← 결과
+        </Button>
+        <Button variant="secondary" onClick={copy}>
+          <Copy size={14} /> 복사
+        </Button>
+        <Button variant="secondary" onClick={download}>
+          <Download size={14} /> 다운로드
+        </Button>
+        <Button onClick={recheck}>수정본으로 재점검</Button>
       </div>
 
       <Card>

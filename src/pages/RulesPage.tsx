@@ -95,31 +95,33 @@ export default function RulesPage() {
             </div>
           }
         />
-        <ul className="divide-y divide-slate-100">
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
           {rules.map((r) => (
-            <li key={r.id} id={`rule-${r.id}`} className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[72px_1fr_auto]">
-              <div>
-                <div className="font-mono font-semibold text-slate-900">{r.id}</div>
-                <div className="text-xs text-slate-500">{SCOPE_LABEL[r.scope]}</div>
+            <div key={r.id} id={`rule-${r.id}`} className="flex flex-col rounded-lg border border-slate-200 p-4">
+              <div className="flex items-center gap-2">
+                <span className="rounded bg-brand-700 px-2 py-0.5 font-mono text-xs font-bold text-white">{r.id}</span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{SCOPE_LABEL[r.scope]}</span>
               </div>
-              <div className="min-w-0">
-                <div className="font-medium text-slate-900">{r.title}</div>
-                <div className="mt-0.5 text-slate-600">{r.text}</div>
-                <div className="mt-1 text-xs text-slate-500">
-                  <span className="font-medium text-slate-600">이유</span> {r.reason}
-                </div>
-              </div>
-              <div className="flex flex-col gap-1 sm:items-end">
+              <div className="mt-2 font-semibold text-slate-900">{r.title}</div>
+              <div className="mt-2 flex flex-wrap gap-1">
                 {r.severity.split(' / ').map((sev, i) => (
-                  <div key={sev} className="flex items-center gap-1">
+                  <span key={sev} className="flex items-center gap-1">
                     <SeverityBadge severity={sev} />
                     <JudgeBadge judge={r.judge.split(' / ')[i]} />
-                  </div>
+                  </span>
                 ))}
               </div>
-            </li>
+              <div className="mt-3 flex-1 rounded bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                <span className="font-semibold text-slate-700">왜? </span>
+                {r.reason}
+              </div>
+              <details className="mt-2 text-xs text-slate-500">
+                <summary className="cursor-pointer select-none hover:text-slate-700">규칙 원문</summary>
+                <p className="mt-1 text-slate-600">{r.text}</p>
+              </details>
+            </div>
           ))}
-        </ul>
+        </div>
       </Card>
     </div>
   )

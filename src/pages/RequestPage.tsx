@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { check } from '../checker'
 import { DOC_TYPE_LABEL } from '../rules'
 import { revisedOf, useStore } from '../store'
-import { Button, Card, CardHeader, go, StatusBadge, useToast } from '../ui'
+import { CheckCircle2, FileText, Lightbulb, ShieldAlert, UserCheck } from 'lucide-react'
+import { Button, Card, go, StatTile, Stepper, useToast } from '../ui'
 import { NoDraft } from './ResultPage'
 
 export const REVIEWERS = ['검토자A', '검토자B']
@@ -32,36 +33,34 @@ export default function RequestPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-lg font-bold text-slate-900">검토 요청</h1>
-      <Card>
-        <CardHeader title="요청 문서" right={<StatusBadge ok={result.canRequest} />} />
-        <dl className="grid grid-cols-[88px_1fr] gap-y-2 p-4 text-sm">
-          <dt className="text-slate-500">파일명</dt>
-          <dd className="break-all font-mono">{doc.fileName}</dd>
-          <dt className="text-slate-500">문서 종류</dt>
-          <dd>{DOC_TYPE_LABEL[doc.docType]}</dd>
-          <dt className="text-slate-500">점검 결과</dt>
-          <dd>
-            필수 {result.must}건 · 권고 잔여 {result.rec}건
-            <span className="block text-xs text-slate-500">수락한 권고 수정안은 요청 시 본문에 반영</span>
-          </dd>
-        </dl>
+      <Stepper current="request" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatTile label="판정" value={result.canRequest ? '요청 가능' : '보완 필요'} tone={result.canRequest ? 'green' : 'red'} icon={<CheckCircle2 size={18} />} sub={DOC_TYPE_LABEL[doc.docType]} />
+        <StatTile label="필수 위반" value={`${result.must}건`} tone={result.must ? 'red' : 'slate'} icon={<ShieldAlert size={18} />} />
+        <StatTile label="권고 잔여" value={`${result.rec}건`} tone={result.rec ? 'amber' : 'slate'} icon={<Lightbulb size={18} />} sub="수락한 수정안은 반영됨" />
+      </div>
+      <Card className="flex items-center gap-3 px-4 py-3">
+        <FileText size={16} className="shrink-0 text-slate-400" />
+        <span className="break-all font-mono text-sm">{doc.fileName}</span>
       </Card>
 
       {result.canRequest ? (
         <Card className="space-y-4 p-4">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">검토자</span>
-            <select
-              value={reviewer}
-              onChange={(e) => setReviewer(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-brand-500 focus:outline-none"
-            >
+          <div>
+            <div className="mb-2 text-sm font-medium text-slate-700">검토자</div>
+            <div className="grid grid-cols-2 gap-2">
               {REVIEWERS.map((r) => (
-                <option key={r}>{r}</option>
+                <button
+                  key={r}
+                  onClick={() => setReviewer(r)}
+                  aria-pressed={reviewer === r}
+                  className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm ${reviewer === r ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  <UserCheck size={16} /> {r}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">요청 메모</span>
             <textarea

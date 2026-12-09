@@ -1,14 +1,20 @@
-import { DOC_TYPE_LABEL } from '../rules'
+import { ClipboardCheck, FolderCheck, ListChecks, Users } from 'lucide-react'
+import { DOC_TYPE_LABEL, type DocType } from '../rules'
 import { formatTime, useStore } from '../store'
-import { Card, CardHeader } from '../ui'
+import { Card, CardHeader, StatTile } from '../ui'
+
+const TYPE_ICON = { report: ClipboardCheck, minutes: Users, procedure: ListChecks }
 
 export default function DocsPage() {
   const { state } = useStore()
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">문서목록</h1>
-        <p className="text-sm text-slate-500">검토 승인 시 자동 등록</p>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label="승인 문서" value={`${state.registry.length}건`} tone="brand" icon={<FolderCheck size={18} />} sub="승인 시 자동 등록" />
+        {(Object.keys(DOC_TYPE_LABEL) as DocType[]).map((t) => {
+          const Icon = TYPE_ICON[t]
+          return <StatTile key={t} label={DOC_TYPE_LABEL[t]} value={`${state.registry.filter((d) => d.docType === t).length}건`} icon={<Icon size={18} />} />
+        })}
       </div>
       <Card>
         <CardHeader title={`승인 문서 (${state.registry.length})`} />

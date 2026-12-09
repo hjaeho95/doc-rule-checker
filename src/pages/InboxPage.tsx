@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { splitLines } from '../checker'
 import { DOC_TYPE_LABEL } from '../rules'
 import { formatTime, useStore, type ReviewRequest } from '../store'
-import { Button, Card, CardHeader, Empty, go, useToast } from '../ui'
+import { CheckCircle2, Inbox, Lightbulb, ShieldCheck, XCircle } from 'lucide-react'
+import { Button, Card, CardHeader, Empty, go, StatTile, useToast } from '../ui'
 
 const STATUS: Record<ReviewRequest['status'], { label: string; cls: string }> = {
   pending: { label: '검토 대기', cls: 'bg-amber-100 text-amber-800' },
@@ -45,9 +46,10 @@ function ReviewerInbox() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">검토함</h1>
-        <p className="text-sm text-slate-500">검토 대기 {pending}건 · 형식은 점검기가 확인 완료, 내용 검토에 집중</p>
+      <div className="grid grid-cols-3 gap-3">
+        <StatTile label="검토 대기" value={`${pending}건`} tone={pending ? 'amber' : 'slate'} icon={<Inbox size={18} />} />
+        <StatTile label="승인" value={`${state.requests.filter((r) => r.status === 'approved').length}건`} tone="green" icon={<CheckCircle2 size={18} />} />
+        <StatTile label="반려" value={`${state.requests.filter((r) => r.status === 'rejected').length}건`} tone="red" icon={<XCircle size={18} />} />
       </div>
       <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
         <Card className="h-fit">
@@ -102,24 +104,33 @@ function ReviewerInbox() {
               </dl>
 
               <div>
-                <div className="mb-1.5 text-xs font-semibold text-slate-700">점검 결과 요약 — 필수 0건 · 권고 잔여 {sel.residual.length}건</div>
-                {sel.residual.length === 0 ? (
-                  <p className="text-xs text-slate-500">잔여 권고 없음</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {sel.residual.map((x, i) => (
-                      <li key={i} className="flex flex-wrap items-center gap-2 rounded bg-amber-50 px-2.5 py-1.5 text-xs">
-                        <span className="font-mono font-semibold">{x.ruleId}</span>
-                        <span className="text-slate-500">{x.location}</span>
-                        <span>{x.message}</span>
-                        <span
-                          className={`ml-auto rounded px-1.5 py-0.5 font-medium ${x.status === '작성자 거부' ? 'bg-slate-700 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
-                        >
-                          {x.status}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="mb-2 grid grid-cols-2 gap-2">
+                  <StatTile label="필수 위반" value="0건" tone="green" icon={<ShieldCheck size={16} />} sub="형식 점검 통과" />
+                  <StatTile label="권고 잔여" value={`${sel.residual.length}건`} tone={sel.residual.length ? 'amber' : 'slate'} icon={<Lightbulb size={16} />} sub="내용 판단 필요" />
+                </div>
+                {sel.residual.length > 0 && (
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-2 py-1.5 font-medium">규칙</th>
+                        <th className="px-2 py-1.5 font-medium">위치</th>
+                        <th className="px-2 py-1.5 font-medium">내용</th>
+                        <th className="px-2 py-1.5 font-medium">작성자 조치</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {sel.residual.map((x, i) => (
+                        <tr key={i}>
+                          <td className="px-2 py-1.5 font-mono font-semibold">{x.ruleId}</td>
+                          <td className="px-2 py-1.5 text-slate-500">{x.location}</td>
+                          <td className="px-2 py-1.5">{x.message}</td>
+                          <td className="px-2 py-1.5">
+                            <span className={`rounded px-1.5 py-0.5 font-medium ${x.status === '작성자 거부' ? 'bg-slate-700 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}>{x.status}</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </div>
 

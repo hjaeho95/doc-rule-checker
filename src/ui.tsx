@@ -117,3 +117,66 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export const useToast = () => useContext(ToastContext)
+
+// ---------- 지표 타일 ----------
+type Tone = 'brand' | 'red' | 'amber' | 'green' | 'violet' | 'slate'
+const TONE: Record<Tone, { box: string; value: string; icon: string }> = {
+  brand: { box: 'bg-brand-50', value: 'text-brand-700', icon: 'bg-brand-600 text-white' },
+  red: { box: 'bg-red-50', value: 'text-red-700', icon: 'bg-red-600 text-white' },
+  amber: { box: 'bg-amber-50', value: 'text-amber-700', icon: 'bg-amber-500 text-white' },
+  green: { box: 'bg-emerald-50', value: 'text-emerald-700', icon: 'bg-emerald-600 text-white' },
+  violet: { box: 'bg-violet-50', value: 'text-violet-700', icon: 'bg-violet-600 text-white' },
+  slate: { box: 'bg-slate-100', value: 'text-slate-700', icon: 'bg-slate-500 text-white' },
+}
+
+export function StatTile({ label, value, tone = 'slate', icon, sub }: { label: string; value: ReactNode; tone?: Tone; icon?: ReactNode; sub?: ReactNode }) {
+  const t = TONE[tone]
+  return (
+    <div className={`flex items-center gap-3 rounded-lg px-4 py-3 ${t.box}`}>
+      {icon && <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${t.icon}`}>{icon}</span>}
+      <div className="min-w-0">
+        <div className="text-xs font-medium text-slate-500">{label}</div>
+        <div className={`text-xl font-bold leading-tight ${t.value}`}>{value}</div>
+        {sub && <div className="truncate text-xs text-slate-500">{sub}</div>}
+      </div>
+    </div>
+  )
+}
+
+// ---------- 진행 단계 ----------
+const STEPS: { route: Route; label: string }[] = [
+  { route: 'check', label: '문서 입력' },
+  { route: 'result', label: '점검·수정' },
+  { route: 'preview', label: '수정본 확인' },
+  { route: 'request', label: '검토 요청' },
+]
+
+export function Stepper({ current, enabled = true }: { current: Route; enabled?: boolean }) {
+  const idx = STEPS.findIndex((s) => s.route === current)
+  return (
+    <ol className="flex items-center gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white px-2 py-2 sm:gap-2 sm:px-3">
+      {STEPS.map((s, i) => {
+        const state = i < idx ? 'done' : i === idx ? 'now' : 'todo'
+        const clickable = enabled && i !== idx && (i === 0 || state === 'done' || i <= idx + 1)
+        const dot =
+          state === 'done' ? 'bg-emerald-600 text-white' : state === 'now' ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500'
+        const inner = (
+          <span className="flex items-center gap-2 whitespace-nowrap">
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${dot}`}>{state === 'done' ? '✓' : i + 1}</span>
+            <span className={`text-sm ${state === 'now' ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{s.label}</span>
+          </span>
+        )
+        return (
+          <li key={s.route} className="flex items-center gap-1 sm:gap-2">
+            {clickable ? (
+              <a href={`#/${s.route}`} className="rounded px-1.5 py-1 hover:bg-slate-100">{inner}</a>
+            ) : (
+              <span className="px-1.5 py-1">{inner}</span>
+            )}
+            {i < STEPS.length - 1 && <span className={`h-px w-4 sm:w-8 ${i < idx ? 'bg-emerald-500' : 'bg-slate-300'}`} />}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
