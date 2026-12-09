@@ -68,9 +68,7 @@ async function docxToText(buf: ArrayBuffer): Promise<string> {
           walk(li, depth + 1)
         }
       } else if (tag === 'table') {
-        for (const tr of Array.from(child.querySelectorAll('tr'))) {
-          lines.push(Array.from(tr.children).map((td) => (td.textContent ?? '').trim()).join(' / '))
-        }
+        lines.push(...tableToLines(child))
       } else if (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tag)) {
         const t = (child.textContent ?? '').trim()
         lines.push(t)
@@ -81,4 +79,23 @@ async function docxToText(buf: ArrayBuffer): Promise<string> {
   }
   walk(doc.body, 0)
   return lines.join('\n')
+}
+
+/**
+ * Word 표 → 본문 줄.
+ * - 2열 표(문서 정보 등): 행마다 "항목: 값"  예) 작성일: 2026-10-06
+ * - 3열 이상 표(Action Item, 문서 이력 등): 첫 행을 머리행으로 보고 데이터 행마다
+ *   "첫 칸 / 머리2: 값2 / 머리3: 값3"  예) 시험 결과 공유 / 담당: 작성자A / 기한: 2026-10-10
+ *   점검 규칙이 "담당:", "기한:" 같은 항목 이름으로 판정하므로 머리행 이름을 붙여 준다.
+ */
+function tableToLines(table: Element): string[] {
+  const rows = Array.from(table.querySelectorAll('tr')).map((tr) =>
+    Array.from(tr.children).map((td) => (td.textContent ?? '').replace(/\s+/g, ' ').trim()),
+  )
+  if (rows.length === 0) return []
+  if (rows.every((r) => r.length === 2)) return rows.filter((r) => r[0]).map(([k, v]) => `${k}: ${v}`)
+  const [head, ...body] = rows
+  return body
+    .filter((r) => r.some(Boolean))
+    .map((r) => r.map((c, i) => (i === 0 || !head[i] ? c : `${head[i]}: ${c}`)).join(' / '))
 }

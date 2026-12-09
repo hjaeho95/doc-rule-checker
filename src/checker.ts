@@ -66,7 +66,8 @@ export function parseSections(lines: string[]): Section[] {
 }
 
 export function findWrittenDate(lines: string[]): string | null {
-  for (const raw of lines.slice(0, 5)) {
+  // 제목·문서 정보 표가 앞에 오는 Word 양식도 고려해 앞 10줄에서 찾음
+  for (const raw of lines.slice(0, 10)) {
     const m = raw.trim().match(WRITTEN_RE)
     if (m) return m[1] ?? null
   }
