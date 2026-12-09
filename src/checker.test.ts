@@ -59,3 +59,17 @@ describe('규칙 질의 (명세서 3.8)', async () => {
     expect(EXAMPLE_QUESTIONS.map((q) => answer(q).rules[0]?.id)).toEqual(['C-02', 'C-06', 'P-02'])
   })
 })
+
+describe('C-03 서술형 종결 (과제 6 개선)', () => {
+  const c03 = (line: string) =>
+    check({ docType: 'report', fileName: '가상레이더_시험결과보고서_20261006.docx', body: `작성일: 2026-10-06\n\n1. 시험 결과\n${line}\n2. 문서 이력\nv1.0 / 2026-10-06 / 최초 작성` })
+      .violations.some((v) => v.ruleId === 'C-03')
+  it('등록되지 않은 서술형 어미도 위반', () => {
+    expect(c03('재시험은 다음 주에 진행할 예정이다.')).toBe(true)
+    expect(c03('수신 버퍼 크기가 부족한 것으로 판단됩니다.')).toBe(true)
+  })
+  it('명사형 종결은 정상', () => {
+    expect(c03('케이블을 교체하였으나 증상 지속됨')).toBe(false)
+    expect(c03('시험 장비 3대 중 1대 교체 필요')).toBe(false)
+  })
+})
